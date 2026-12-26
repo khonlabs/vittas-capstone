@@ -58,6 +58,7 @@ Black, white and gray, with a hue only where it has a job. Dark is the default. 
 - Links in text are blue and underlined, because color alone can't set them apart for everyone. A row that is a link as a whole keeps its title in `foreground`, so a list doesn't turn blue
 - Content sits on cards (`--card`) with a thin border, a shade off the page. A list is one card with lines between its rows, made with `List`. Dots in the background (`dot-grid`) mean a map of services
 - The main action of a page is the one solid button. The others are outlined
+- Nothing makes people wait for an animation. A page, a chart, a number or a row is in its final place at once, so there is no animation library and no page transition. What is left is short and in CSS: colors when something is pointed at, and menus, dialogs and side panels that open. [Scenes](#scenes) only play where there is no data yet
 - `Segmented` has two looks: `tabs` chooses what the list below shows, and `buttons` is for filters and settings
 - The logo is a V made of a trace: the spans on its left step down, each one inside the last. `BrandMark` takes the color of the text around it. The icons of the browser tab are in `apps/web/src/assets`. `favicon.svg` follows the theme of the browser, and the two PNG files are pictures of its light version, so make them again when it changes. Keep horizontal edges on even numbers of the 32 by 32 grid, so they stay sharp at 16 px
 

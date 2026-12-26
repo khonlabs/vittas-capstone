@@ -1,18 +1,18 @@
 import type { Project } from '@vitthas/contracts'
 import {
-  BellRing,
-  Bug,
-  CircleAlert,
-  Gauge,
-  LayoutDashboard,
-  LayoutGrid,
-  ListTree,
-  type LucideIcon,
-  PlugZap,
-  Rocket,
-  Route as RouteIcon,
-  Settings,
-} from 'lucide-react'
+  AlertsIcon,
+  ConnectIcon,
+  DeployIcon,
+  ErrorIcon,
+  type Icon,
+  IssueIcon,
+  OverviewIcon,
+  ProjectsIcon,
+  RequestsIcon,
+  RoutesIcon,
+  SettingsIcon,
+  UsageIcon,
+} from '~/icons'
 
 type NavTarget =
   | '/'
@@ -31,7 +31,7 @@ type NavTarget =
 type NavItem = {
   to: NavTarget
   label: string
-  Icon: LucideIcon
+  Icon: Icon
   /** Also in the bar at the bottom of small screens, which has room for four. */
   pinned?: boolean
   /** Opened now and then, so it stays out of the way at the bottom of the menu. */
@@ -41,22 +41,22 @@ type NavItem = {
 }
 
 const PROJECT_NAV: NavItem[] = [
-  { to: '/', label: 'Overview', Icon: LayoutDashboard, pinned: true },
-  { to: '/issues', label: 'Issues', Icon: CircleAlert, pinned: true },
-  { to: '/requests', label: 'Requests', Icon: ListTree, pinned: true },
-  { to: '/routes', label: 'Routes', Icon: RouteIcon },
-  { to: '/errors', label: 'Errors', Icon: Bug },
-  { to: '/deploys', label: 'Deploys', Icon: Rocket },
-  { to: '/alerts', label: 'Alerts', Icon: BellRing, pinned: true },
-  { to: '/connect', label: 'Connect', Icon: PlugZap, setup: true, adminOnly: true },
-  { to: '/settings', label: 'Settings', Icon: Settings, setup: true },
+  { to: '/', label: 'Overview', Icon: OverviewIcon, pinned: true },
+  { to: '/issues', label: 'Issues', Icon: IssueIcon, pinned: true },
+  { to: '/requests', label: 'Requests', Icon: RequestsIcon, pinned: true },
+  { to: '/routes', label: 'Routes', Icon: RoutesIcon },
+  { to: '/errors', label: 'Errors', Icon: ErrorIcon },
+  { to: '/deploys', label: 'Deploys', Icon: DeployIcon },
+  { to: '/alerts', label: 'Alerts', Icon: AlertsIcon, pinned: true },
+  { to: '/connect', label: 'Connect', Icon: ConnectIcon, setup: true, adminOnly: true },
+  { to: '/settings', label: 'Settings', Icon: SettingsIcon, setup: true },
 ]
 
 /** For pages about the whole organization, and all there is while it has no projects. */
 const ORGANIZATION_NAV: NavItem[] = [
-  { to: '/projects', label: 'Projects', Icon: LayoutGrid, pinned: true },
-  { to: '/usage', label: 'Usage', Icon: Gauge, pinned: true },
-  { to: '/settings/organization', label: 'Settings', Icon: Settings, pinned: true, setup: true },
+  { to: '/projects', label: 'Projects', Icon: ProjectsIcon, pinned: true },
+  { to: '/usage', label: 'Usage', Icon: UsageIcon, pinned: true },
+  { to: '/settings/organization', label: 'Settings', Icon: SettingsIcon, pinned: true, setup: true },
 ]
 
 const visibleTo = (canEdit: boolean) => (item: NavItem) => canEdit || !item.adminOnly

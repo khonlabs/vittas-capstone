@@ -1,5 +1,5 @@
 import type { QuickRange, Range } from '@vitthas/contracts'
-import { ms } from '@vitthas/core/format'
+import { int, ms } from '@vitthas/core/format'
 import { isLive, windowOf } from '@vitthas/core/time-range'
 import { viewerClock } from './time-zone'
 
@@ -10,6 +10,12 @@ export const day = (ts: number) => viewerClock().day(ts)
 export const dateTime = (ts: number) => viewerClock().dateTime(ts)
 export const dateTimeSec = (ts: number) => viewerClock().dateTimeSec(ts)
 export const span = (from: number, to: number) => viewerClock().span(from, to)
+
+/** A plain number of any size, with as many decimals as say something */
+export function decimal(n: number) {
+  const size = Math.abs(n)
+  return size >= 100 ? int(n) : String(Number(n.toFixed(size >= 1 ? 1 : 3)))
+}
 
 export const times = (ratio: number) => `${ratio.toFixed(1)}×`
 export const QUICK_RANGES: Record<QuickRange, string> = {

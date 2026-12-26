@@ -45,6 +45,13 @@
   --dot: #848688;
   --bar: #9c9fa1;
 
+  /* The lines of a metric. Any two can be told apart by the color blind, and none is red or the color of a layer. */
+  --line-1: #724ed8;
+  --line-2: #889e2a;
+  --line-3: #bc267f;
+  --line-4: #21a1c4;
+  --line-5: #8d4908;
+
   /*
    * One color per layer, with the same meaning on every page. Never use them for anything else.
    * The three hues are where an app spends its own time, and can be told apart by the color blind.
@@ -63,6 +70,8 @@
   --u-span: #848688;
   --u-request: #0f1419;
   --u-job: #7a4fd0;
+  --u-log: #889e2a;
+  --u-metric: #21a1c4;
 }
 
 [data-theme="dark"] {
@@ -93,6 +102,12 @@
   --dot: #7e8082;
   --bar: #616465;
 
+  --line-1: #8968f4;
+  --line-2: #9e9f1e;
+  --line-3: #bf2a82;
+  --line-4: #2ba8cb;
+  --line-5: #a45d25;
+
   --l-request: #4b4d4f;
   --l-job: #4b4d4f;
   --l-middleware: #a2a5a7;
@@ -106,6 +121,8 @@
   --u-span: #7e8082;
   --u-request: #e7e9ea;
   --u-job: #9a78e8;
+  --u-log: #9e9f1e;
+  --u-metric: #2ba8cb;
 }
 
 @theme inline {

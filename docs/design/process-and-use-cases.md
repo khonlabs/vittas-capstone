@@ -7,8 +7,8 @@ When a backend has a problem, a small team usually reads the logs of one service
 ```mermaid
 flowchart TD
   A([The team releases a new version]) --> B[The app receives requests]
-  B --> C[The adapter records framework steps as spans]
-  C --> D[Traces are sent over OTLP]
+  B --> C[The adapter records framework steps as spans, reads the logs and measures the process]
+  C --> D[Traces, logs and metrics are sent over OTLP]
   D --> E[Vitthas assembles traces and counts every request]
   E --> F{Keep the full trace?}
   F -->|Failed, slow or sampled| G[Store all spans]
@@ -34,7 +34,7 @@ flowchart TD
 | Admin | Manages an organization: its people, projects, API keys, alert rules, issues, AI key and monthly limit |
 | Member | Anyone in the organization who only needs to look. Reads the data of every project, and changes nothing |
 | Invitee | Someone with an invitation link, with or without an account |
-| App with adapter | Sends traces with the API key of a project |
+| App with adapter | Sends traces, logs and metrics with the API key of a project |
 | CI/CD | Reports deploys with their commit and author |
 | AI provider | Gets evidence and returns an explanation. Used only by organizations that connected one. It can be a model the team runs itself |
 | AI assistant | An app such as Claude or ChatGPT that a member connected. Reads what that member can open, and changes nothing |
@@ -56,7 +56,7 @@ flowchart LR
   UC2([UC2 Invite members])
   UC3([UC3 Create a project and API keys])
   UC4([UC4 Connect an app])
-  UC5([UC5 Send traces])
+  UC5([UC5 Send traces, logs and metrics])
   UC6([UC6 See the overview and requests])
   UC7([UC7 Open a trace waterfall])
   UC8([UC8 Compare before and after a deploy])
@@ -74,6 +74,8 @@ flowchart LR
   UC20([UC20 Read issues and traces for a member])
   UC21([UC21 See the monthly usage])
   UC22([UC22 Set a monthly limit])
+  UC23([UC23 Search logs])
+  UC24([UC24 Follow a metric])
   Operator --> UC1
   Operator --> UC16
   Owner --> UC18
@@ -91,6 +93,8 @@ flowchart LR
   Member --> UC8
   Member --> UC14
   Member --> UC21
+  Member --> UC23
+  Member --> UC24
   Invitee --> UC15
   App --> UC5
   CI --> UC13
@@ -108,7 +112,7 @@ An owner can do everything an admin can, and an admin everything a member can. T
 | UC2 | Invite members | Admin of the organization, and the email address of the person has been added | A link for that address. It works once, for 7 days, without setting up email |
 | UC3 | Create a project and API keys | Admin of the organization | A project and a key that is shown once. The database only stores its hash |
 | UC4 | Connect an app | An API key | The page changes by itself when the first trace arrives |
-| UC5 | Send traces | An API key that has not been revoked | The trace is stored and counted as a request |
+| UC5 | Send traces, logs and metrics | An API key that has not been revoked | The trace is counted as a request, and every log and metric is stored |
 | UC6 | See the overview and requests | Data in the chosen time range | Traffic, latency and failure rate of all requests, not just the sampled ones. A range that ends now updates by itself until it is paused |
 | UC7 | Open a trace waterfall | The full trace was kept | Time per framework layer, across services |
 | UC8 | Compare before and after a deploy | Enough requests on both sides | Which routes got worse, and which layer is the cause |
@@ -126,6 +130,8 @@ An owner can do everything an admin can, and an admin everything a member can. T
 | UC20 | Read issues and traces for a member | The member allowed the assistant | Only what that member can open, checked on every request. The assistant changes nothing |
 | UC21 | See the monthly usage | Member of an organization that stored something | How much was stored, of what kind, and by which project, service and route |
 | UC22 | Set a monthly limit | Admin of the organization | A webhook or an email when a chosen share of the limit is reached. Data is still received above it |
+| UC23 | Search logs | Logs in the chosen time range | Every line with a text or a level, whatever sampling kept. A line written during a request leads to the step that wrote it |
+| UC24 | Follow a metric | Metrics in the chosen time range | Memory, processor use and the numbers an app counts itself, over time next to the deploys, split by service, process or attribute |
 
 ## Status of an issue
 

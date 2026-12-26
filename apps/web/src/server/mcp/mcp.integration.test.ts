@@ -16,7 +16,11 @@ import {
   createTestDatabases,
   createTestProject,
   exceptionIn,
+  logLine,
+  metricPoint,
   requestSpan,
+  storeLogs,
+  storeMetrics,
   storeTrace,
   TEST_SECRET,
 } from '@vitthas/testing'
@@ -238,6 +242,11 @@ beforeAll(async () => {
       }),
     ),
   ])
+  await storeLogs(db.clickhouse, project.id, [
+    logLine({ level: 'error', message: 'Could not read the orders', traceId, spanId: request.spanId }),
+    logLine({ message: 'Server started' }),
+  ])
+  await storeMetrics(db.clickhouse, project.id, [metricPoint({ value: 200_000_000 })])
   const now = new Date()
   const [issue] = await db.postgres
     .insert(schema.issue)
@@ -329,6 +338,19 @@ test('after signing in and allowing it, the user sees the assistant in the list 
       { depth: 1, layer: 'db', times: 3, attributes: { 'db.query.text': 'SELECT * FROM products' } },
     ],
     omittedSteps: 0,
+    logs: { total: 1, items: [{ message: 'Could not read the orders' }] },
+  })
+  expect((await app.call('search_logs', { project, level: 'warn' })).answer).toMatchObject({
+    total: 1,
+    items: [{ traceId, ts: expect.stringMatching(/^\d{4}-.+Z$/) }],
+  })
+  expect((await app.call('search_logs', { project, q: 'server' })).answer).toMatchObject({ total: 1 })
+  const { answer: metrics } = await app.call('list_metrics', { project })
+  expect(metrics).toMatchObject([{ kind: 'gauge', unit: 'By', value: 200_000_000 }])
+  const metric = metrics[0].name
+  expect((await app.call('get_metric', { project, metric })).answer).toMatchObject({
+    from: expect.stringMatching(/^\d{4}-.+Z$/),
+    lines: [{ value: 200_000_000 }],
   })
   const { answer: routes } = await app.call('list_routes', { project })
   const [{ id: route }] = routes.routes

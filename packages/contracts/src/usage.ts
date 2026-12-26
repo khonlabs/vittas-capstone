@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { AlertChannelsSchema, AlertTargetSchema, DeliverySchema } from './alert'
 
 /** What is counted. A new kind of telemetry adds its name here and a view that writes to `usage_1d`. */
-export const UsageKindSchema = z.enum(['span', 'request', 'job', 'error'])
+export const UsageKindSchema = z.enum(['span', 'request', 'job', 'log', 'metric', 'error'])
 export type UsageKind = z.infer<typeof UsageKindSchema>
 
 /** A month in UTC, such as "2026-12" */

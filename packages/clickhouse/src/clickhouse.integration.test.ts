@@ -5,7 +5,7 @@ import { connectClickHouse, isInvalidData } from './client'
 import { selectErrorGroups } from './error-groups'
 import { migrateClickHouse } from './migrate'
 import { removeTelemetry } from './remove-telemetry'
-import { toRows } from './rows'
+import { toLogRows, toMetricRows, toRows } from './rows'
 import { storedBytes, storedRecords, usageByDay } from './usage'
 
 /* Needs the databases from `bun run infra`. Uses its own database, so your development data is not touched. */
@@ -53,7 +53,7 @@ const insert = async (trace: AssembledTrace, keep = true) => {
 
 beforeAll(async () => {
   await admin.client.command({ query: `CREATE DATABASE ${DATABASE}` })
-  await migrateClickHouse(db.client, MIGRATIONS, { days: 30, metricDays: 90 })
+  await migrateClickHouse(db.client, MIGRATIONS, { days: 30, statsDays: 90 })
   await insert(
     assembleTrace([
       root,
@@ -89,7 +89,7 @@ afterAll(async () => {
 })
 
 test('running migrate again does nothing', async () =>
-  expect(await migrateClickHouse(db.client, MIGRATIONS, { days: 7, metricDays: 30 })).toEqual([]))
+  expect(await migrateClickHouse(db.client, MIGRATIONS, { days: 7, statsDays: 30 })).toEqual([]))
 
 test('rows read back exactly as written', async () => {
   const [request] = await db.query
@@ -243,6 +243,20 @@ describe('usage', () => {
     await write()
     expect(await usageOf(OTHER)).toEqual(once)
     expect(once.map(({ records }) => records)).toEqual([1, 1, 2])
+  })
+
+  test('counts logs and metrics, which belong to no route', async () => {
+    const source = { service: 'shop', serviceVersion: '', environment: '', attributes: {} }
+    const timeMs = Date.now()
+    const line = { ...source, timeMs, level: 'info', logger: '', message: 'Order created' } as const
+    await db.insert('logs', toLogRows(OTHER, [{ ...line, traceId: root.traceId, spanId: root.spanId }]))
+    const point = { ...source, timeMs, metric: 'queue.length', description: '', unit: '', instance: '' }
+    const value = { cumulative: false, startMs: 0, value: 3, count: 0, sum: 0, buckets: new Map() }
+    await db.insert('metric_points', toMetricRows(OTHER, [{ ...point, ...value, kind: 'gauge' }]))
+    expect(await usageOf(OTHER)).toMatchObject([
+      { day: today(), kind: 'log', service: 'shop', route: '', records: 1 },
+      { day: today(), kind: 'metric', service: 'shop', route: '', records: 1 },
+    ])
   })
 
   test('longer text takes more space', async () => {

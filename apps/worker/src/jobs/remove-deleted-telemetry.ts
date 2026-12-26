@@ -11,8 +11,9 @@ export const removeDeletedTelemetry: Job = {
   everyMs: 10 * 60_000,
   async run({ postgres, clickhouse, log }) {
     // Read telemetry first, so a project created in the meantime is not mistaken for a deleted one
+    // Everything that is stored counts as usage, whatever kind it is
     const stored = await clickhouse.query
-      .table('service_versions')
+      .table('usage_1d')
       .select(['project_id'])
       .groupBy('project_id')
       .execute()

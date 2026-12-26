@@ -8,6 +8,8 @@ const TABLES = [
   'request_stats_1m',
   'service_versions',
   'error_groups',
+  'logs',
+  'metric_points',
   'usage_1d',
 ]
 const OUTPUT = 'src/schema.generated.ts'

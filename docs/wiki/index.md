@@ -15,6 +15,7 @@ The project's memory, for people and LLMs. Read this page first, then open only 
 - [Screens and writing](ui.md): page structure, the states every part needs, and the words we use
 - [First run](onboarding.md): what new and invited users see, the sample data, and rules that keep it easy
 - [Tail-based sampling and the receiver](sampling.md): which traces are kept, how the receiver survives failures, and load test results
+- [Logs and metrics](logs-and-metrics.md): what the SDK sends, how counters are added up, and how to add your own numbers
 - [Error grouping](error-grouping.md): fingerprint rules, measured accuracy, and reopening issues
 - [Evaluation](evaluation.md): SDK overhead, what one receiver can take, detection on real apps, and the study against logs
 - [Issue detection](detection.md): comparing before and after a deploy, the threshold of each detector, and measured accuracy
@@ -62,6 +63,7 @@ The project's memory, for people and LLMs. Read this page first, then open only 
 - [0028 Read every time range from `requests`](decisions/0028-read-every-range-from-requests.md)
 - [0029 AI assistants connect with OAuth and only read](decisions/0029-ai-assistants-connect-with-oauth.md)
 - [0030 Count usage when it arrives, before compression](decisions/0030-count-usage-when-it-arrives.md)
+- [0031 Store logs and metrics as they arrive, and add up when reading](decisions/0031-keep-every-log-and-metric.md)
 
 ## History and sources
 

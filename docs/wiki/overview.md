@@ -1,6 +1,6 @@
 # Product overview
 
-Vitthas tells small teams without DevOps why their backend broke. It knows the steps of the framework, not just HTTP and the database. The original brief is in the [raw sources](../sources/2026-12-22-project-brief.md).
+Vitthas tells small teams without DevOps why their backend broke. It knows the steps of the framework, not just HTTP and the database, and keeps the logs and metrics of the app next to them. The original brief is in the [raw sources](../sources/2026-12-22-project-brief.md).
 
 ## Product principles
 
@@ -31,10 +31,13 @@ The status of each part is in the [plan](plan.md).
 | Service map | The services of a project and which calls which, read from traces that were kept. Includes the data stores each one uses |
 | Request | One entry span: an HTTP request or a job that one service received. Pages only count the ones that start a trace |
 | Health check | A request from a machine that only asks whether a service is up. Kept, but not counted with the other requests. Each project lists its paths. See [ADR 0021](decisions/0021-hide-health-checks-when-reading.md) |
-| Usage | What an organization stores in a month: its spans, requests, jobs and errors, and their size before compression. See [Usage](usage.md) |
+| Usage | What an organization stores in a month: its spans, requests, jobs, logs, metrics and errors, and their size before compression. See [Usage](usage.md) |
 | Monthly limit | How much an organization wants to store in a month. Vitthas warns when it gets close, and never stops receiving data |
 | AI assistant | An app such as Claude or ChatGPT that a person connected, so it can read Vitthas for them. Not the AI that explains issues inside Vitthas. See [AI assistants](assistants.md) |
 | Layer | A shared step that every framework maps to, such as `guard`, `handler` or `db` |
 | Native name | What a framework itself calls that step, such as `beforeHandle` |
 | Self time | The time of a span that is not inside its child spans. All layers add up to the time of the request |
+| Log | One line that an app wrote with its logger. Written during a request, it knows the step that wrote it. See [Logs and metrics](logs-and-metrics.md) |
+| Metric | A number that an app reports again and again. A counter only adds up, a gauge goes up and down, and a histogram holds the spread of many measurements |
+| Process | One running copy of a service. Each one has its own memory and counts on its own |
 | Issue | Something wrong that Vitthas found, with evidence. Covers grouped errors and performance problems |

@@ -1,5 +1,6 @@
 import {
   IssueStatusSchema,
+  LogLevelSchema,
   MonthSchema,
   type Range,
   RangeSchema,
@@ -49,6 +50,30 @@ export const RequestsSearchSchema = z.object({
   max: z.number().optional().catch(undefined),
 })
 export type RequestsSearch = z.infer<typeof RequestsSearchSchema>
+
+export const LogsSearchSchema = z.object({
+  q: z.string().optional().catch(undefined),
+  level: LogLevelSchema.optional().catch(undefined),
+  page: z.number().int().min(1).optional().catch(undefined),
+  /** The period picked on the chart */
+  from: z.number().optional().catch(undefined),
+  to: z.number().optional().catch(undefined),
+})
+export type LogsSearch = z.infer<typeof LogsSearchSchema>
+
+export const TraceSearchSchema = z.object({
+  /** The span to show first, such as the one that wrote a log */
+  step: z.string().optional().catch(undefined),
+})
+
+export const MetricsSearchSchema = z.object({
+  q: z.string().optional().catch(undefined),
+})
+
+export const MetricSearchSchema = z.object({
+  /** What to split the metric by. Without it, the server chooses. */
+  by: z.string().optional().catch(undefined),
+})
 
 /** The issues and errors pages. */
 export const StatusSearchSchema = z.object({

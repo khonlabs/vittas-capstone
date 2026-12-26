@@ -1,5 +1,11 @@
 import type { McpServer, ToolCallback } from '@modelcontextprotocol/server'
-import { type Issue, IssueKindSchema, IssueStatusSchema, RequestStatusSchema } from '@vitthas/contracts'
+import {
+  type Issue,
+  IssueKindSchema,
+  IssueStatusSchema,
+  LogFilterSchema,
+  RequestStatusSchema,
+} from '@vitthas/contracts'
 import { pageLink, windowOf } from '@vitthas/core'
 import { z } from 'zod'
 import type { Context } from '../context'
@@ -9,6 +15,8 @@ import { errorDetailOf } from '../queries/errors'
 import { explanationOf } from '../queries/explanations'
 import { insightsOf } from '../queries/insights'
 import { listIssues } from '../queries/issues'
+import { logPageOf, selectLogs, traceLogsOf } from '../queries/logs'
+import { listMetrics, metricOf } from '../queries/metrics'
 import { listOrganizations } from '../queries/organizations'
 import { overviewOf } from '../queries/overview'
 import { listProjects } from '../queries/projects'
@@ -236,7 +244,7 @@ export function registerTools(server: McpServer, context: Context, userId: strin
     {
       title: 'Get trace',
       description:
-        'Where the time of one request went: every step in order, with its layer, duration, own time (`self`), query and error. `routeP50` is the usual duration of the same route.',
+        'Where the time of one request went: every step in order, with its layer, duration, own time (`self`), query and error, then what the app wrote to its log meanwhile. `routeP50` is the usual duration of the same route.',
       input: z.object({
         project,
         trace: z.string().describe('The `id` of a request, or a `traceId` from evidence'),
@@ -244,10 +252,77 @@ export function registerTools(server: McpServer, context: Context, userId: strin
     },
     async (input) => {
       const { id } = await open(input.project)
-      const trace = await traceOf(context, id, input.trace)
+      const [trace, logs] = await Promise.all([
+        traceOf(context, id, input.trace),
+        traceLogsOf(clickhouse, id, input.trace),
+      ])
       if (!trace) throw missing('trace', 'search_requests')
       const { spans, trace: request, ...detail } = trace
-      return { request, ...detail, ...outlineOf(spans), url: linkTo(`/traces/${request.id}`, input.project) }
+      return {
+        request,
+        ...detail,
+        ...outlineOf(spans),
+        logs: { total: logs.total, items: logs.items.slice(0, LISTED) },
+        url: linkTo(`/traces/${request.id}`, input.project),
+      }
+    },
+  )
+
+  add(
+    'search_logs',
+    {
+      title: 'Search logs',
+      description:
+        'What the apps wrote to their logs, latest first. A line with a `traceId` was written during a request, which get_trace opens.',
+      input: LogFilterSchema.extend({
+        project,
+        range,
+        service,
+        q: LogFilterSchema.shape.q.describe('Text in the message, the attributes or the name of the logger'),
+        level: LogFilterSchema.shape.level.describe('This level and everything more serious'),
+        page,
+      }),
+    },
+    async (input) => {
+      const { id } = await open(input.project)
+      return logPageOf(selectLogs(clickhouse, id, input, windowOf(input.range)), input.page, LISTED)
+    },
+  )
+
+  add(
+    'list_metrics',
+    {
+      title: 'List metrics',
+      description:
+        'Numbers that the apps report again and again, such as memory, processor use, event loop delay and what they count themselves, each with one value for the whole period: the average of a gauge, how much a counter grew, or the p95 of a histogram.',
+      input: z.object({ project, range, service }),
+    },
+    async (input) => {
+      const { id } = await open(input.project)
+      const metrics = await listMetrics(clickhouse, id, input)
+      return metrics.map(({ trend, ...metric }) => metric)
+    },
+  )
+
+  add(
+    'get_metric',
+    {
+      title: 'Get metric',
+      description:
+        'One metric over time. `values` has one value for each period of `bucketMs`, starting at `from`, and null where nothing was measured. The deploys of that time are there too.',
+      input: z.object({
+        project,
+        range,
+        service,
+        metric: z.string().describe('The `name` from list_metrics'),
+        by: z.string().optional().describe('Splits it into lines: `none` or one of `dimensions`'),
+      }),
+    },
+    async (input) => {
+      const { id } = await open(input.project)
+      const metric = await metricOf(context, id, input.metric, input)
+      if (!metric) throw missing('metric', 'list_metrics')
+      return { ...metric, from: new Date(metric.from).toISOString() }
     },
   )
 

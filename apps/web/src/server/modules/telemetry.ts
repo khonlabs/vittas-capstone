@@ -12,20 +12,18 @@ import {
   TraceDetailSchema,
 } from '@vitthas/contracts'
 import { windowOf } from '@vitthas/core'
-import { listDeployments } from '@vitthas/postgres'
 import { Elysia } from 'elysia'
 import { z } from 'zod'
 import type { Context } from '../context'
 import { NotFoundError } from '../errors'
 import { guards } from '../guards'
+import { deploysDuring } from '../queries/deploys'
 import { overviewOf } from '../queries/overview'
 import { bucketsOf, pageOf, pointsOf, selectRequests } from '../queries/requests'
 import { listRoutes, routeDetailOf } from '../queries/routes'
 import { serviceMapOf } from '../queries/service-map'
 import { traceOf } from '../queries/trace'
-
-/** Enough for a month in which every service is deployed many times a day */
-const MAX_DEPLOYS = 1000
+import { selectedWindow } from '../queries/window'
 
 export const telemetry = (context: Context) => {
   const { clickhouse, postgres } = context
@@ -48,13 +46,9 @@ export const telemetry = (context: Context) => {
         const window = windowOf(query.range)
         const [buckets, deploys] = await Promise.all([
           selectRequests(clickhouse, project, query, window).then((rows) => bucketsOf(rows, window)),
-          listDeployments(postgres, project.id, {
-            ...window,
-            services: query.service ? [query.service] : undefined,
-            limit: MAX_DEPLOYS,
-          }),
+          deploysDuring(postgres, project.id, window, query.service),
         ])
-        return { buckets, bucketMs: window.bucketMs, deploys: deploys.toReversed() }
+        return { buckets, bucketMs: window.bucketMs, deploys }
       },
     )
     .get(
@@ -67,8 +61,7 @@ export const telemetry = (context: Context) => {
       '/requests',
       { project: true, query: RequestsQuerySchema, response: RequestsPageSchema },
       async ({ project, query }) => {
-        const { from, to } = windowOf(query.range)
-        const window = { from: Math.max(from, query.from ?? from), to: Math.min(to, query.to ?? to) }
+        const window = selectedWindow(query)
         return pageOf(await selectRequests(clickhouse, project, query, window), query)
       },
     )

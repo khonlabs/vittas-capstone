@@ -18,6 +18,16 @@ export const RequestsIcon = draw({
   solid: 'M1 2h9v3H1zM8 11h7v3H8z',
   tone: 'M4 6.5h9v3H4z',
 })
+/** Lines of text, each with its level in front. */
+export const LogsIcon = draw({
+  solid: 'M1 2h2.5v3H1zM1 6.5h2.5v3H1zM1 11h2.5v3H1z',
+  tone: 'M5 2h10v3H5zM5 6.5h6v3H5zM5 11h8v3H5z',
+})
+export const MetricsIcon = draw({
+  solid: 'M1 1h1.5v12.5H15V15H1z',
+  line: 'M4.5 9.75l3-4 3 2.5 4-5.5',
+  tone: 'M4.5 9.75l3-4 3 2.5 4-5.5V12h-10z',
+})
 export const RoutesIcon = draw({
   solid: 'M7 1h2v1.5h2.5L14 4.75 11.5 7H9v1.5H7V7H2.5V2.5H7zM7 13h2v2H7z',
   tone: 'M4.5 8.5h9V13h-9L2 10.75z',

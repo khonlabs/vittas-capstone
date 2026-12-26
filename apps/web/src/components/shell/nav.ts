@@ -6,6 +6,8 @@ import {
   ErrorIcon,
   type Icon,
   IssueIcon,
+  LogsIcon,
+  MetricsIcon,
   OverviewIcon,
   ProjectsIcon,
   RequestsIcon,
@@ -20,6 +22,8 @@ type NavTarget =
   | '/usage'
   | '/issues'
   | '/requests'
+  | '/logs'
+  | '/metrics'
   | '/routes'
   | '/errors'
   | '/deploys'
@@ -44,6 +48,8 @@ const PROJECT_NAV: NavItem[] = [
   { to: '/', label: 'Overview', Icon: OverviewIcon, pinned: true },
   { to: '/issues', label: 'Issues', Icon: IssueIcon, pinned: true },
   { to: '/requests', label: 'Requests', Icon: RequestsIcon, pinned: true },
+  { to: '/logs', label: 'Logs', Icon: LogsIcon },
+  { to: '/metrics', label: 'Metrics', Icon: MetricsIcon },
   { to: '/routes', label: 'Routes', Icon: RoutesIcon },
   { to: '/errors', label: 'Errors', Icon: ErrorIcon },
   { to: '/deploys', label: 'Deploys', Icon: DeployIcon },

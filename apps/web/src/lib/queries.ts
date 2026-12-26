@@ -2,12 +2,19 @@ import { type Query, queryOptions, skipToken } from '@tanstack/react-query'
 import type {
   AlertCondition,
   HealthCheckSettings,
+  LogFilter,
   Range,
   RequestFilter,
   SamplingPolicy,
 } from '@vitthas/contracts'
 import { refreshMs } from '@vitthas/core/time-range'
-import { type RequestsSearch, RequestsSearchSchema, type Scope } from '~/lib/search'
+import {
+  type LogsSearch,
+  LogsSearchSchema,
+  type RequestsSearch,
+  RequestsSearchSchema,
+  type Scope,
+} from '~/lib/search'
 import { api } from './api'
 
 /** Keeps showing the current data when a filter changes, but never data from another project or organization */
@@ -121,6 +128,43 @@ export const queries = {
   },
   trace: (project: string, id: string) =>
     queryOptions({ queryKey: ['trace', project, id], queryFn: () => api.trace(project, id) }),
+  traceLogs: (project: string, id: string) =>
+    queryOptions({
+      queryKey: ['trace-logs', project, id],
+      queryFn: () => api.traceLogs(project, id),
+      throwOnError: false,
+    }),
+
+  logs: (scope: Scope, params: LogsSearch) => {
+    const search = LogsSearchSchema.parse(params)
+    return queryOptions({
+      queryKey: ['logs', scope.project, scope, search],
+      queryFn: () => api.logs(scope, search),
+      ...keepUp(scope.range),
+      ...keepWithin(scope.project),
+    })
+  },
+  logVolume: (scope: Scope, { q, level }: LogFilter) =>
+    queryOptions({
+      queryKey: ['log-volume', scope.project, scope, { q, level }],
+      queryFn: () => api.logVolume(scope, { q, level }),
+      ...keepUp(scope.range),
+      ...keepWithin(scope.project),
+    }),
+  metrics: (scope: Scope) =>
+    queryOptions({
+      queryKey: ['metrics', scope.project, 'list', scope],
+      queryFn: () => api.metrics(scope),
+      ...keepUp(scope.range),
+      ...keepWithin(scope.project),
+    }),
+  metric: (scope: Scope, name: string, by?: string) =>
+    queryOptions({
+      queryKey: ['metrics', scope.project, 'detail', name, scope, by],
+      queryFn: () => api.metric(scope, name, by),
+      ...keepUp(scope.range),
+      ...keepWithin(scope.project),
+    }),
 
   errors: (project: string, service = 'all') =>
     queryOptions({

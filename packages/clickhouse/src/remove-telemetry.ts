@@ -1,14 +1,16 @@
 import type { ClickHouse } from './client'
 
-/** `service_versions` is last because it tells which projects still have data, so an interrupted run can continue */
+/** `usage_1d` is last because it tells which projects still have data, so an interrupted run can continue */
 const TABLES = [
   'spans',
   'requests',
   'exceptions',
+  'logs',
+  'metric_points',
   'request_stats_1m',
   'error_groups',
-  'usage_1d',
   'service_versions',
+  'usage_1d',
 ] as const
 
 /** Deletes all telemetry of a project, after the project was deleted or before preparing new sample data */

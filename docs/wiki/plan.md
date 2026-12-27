@@ -17,6 +17,7 @@
 | [Health checks](decisions/0021-hide-health-checks-when-reading.md) left out of the numbers, with the paths in the project settings | Done |
 | Detect deploys from versions in traces, and accept `POST /v1/deploys` | Done |
 | B. SDK and adapters for Elysia v1, NestJS and Hono, framework choice on the first-run page | Done, see [adapters](adapters.md) |
+| B. SDKs for Express, Fastify, Koa, Go (Gin, chi, Echo, Fiber) and Spring Boot, served by the receiver | Done, see [What each SDK can do](sdk-capabilities.md). SDK 0.7.0 is not published yet |
 | [Normal and Advanced](decisions/0034-two-views-of-the-same-data.md) views of the same data, and one [Traffic](ui.md#traffic) page for everything about requests | Done, see [Screens and writing](ui.md#normal-and-advanced). [Data transfer](adapters.md#how-big-requests-and-answers-are) needs SDK 0.6.0 |
 | Every screen rebuilt with [fewer pages](decisions/0035-fewer-pages-and-public-links.md), and [sharing](ui.md#sharing) as a link, as Markdown or in public | Done |
 | Error grouping with measured accuracy, reopening issues that happen again | Done, see [Error grouping](error-grouping.md) |
@@ -32,9 +33,11 @@
 
 ## Remaining parts
 
-### B. SDK and adapters for Elysia v1, NestJS and Hono
+### B. SDKs and adapters
 
-Done. Publishing to npm is left, which needs the project owner's account. See [ADR 0014](decisions/0014-serve-sdk-from-ingest.md).
+Done for 11 frameworks. Publishing to npm is left, which needs the project owner's account. See [ADR 0014](decisions/0014-serve-sdk-from-ingest.md). Go and Java come from the receiver, see [ADR 0036](decisions/0036-receiver-is-the-registry-for-go-and-java.md).
+
+The overhead that [Evaluation](evaluation.md#sdk-overhead) measured is the one for Elysia and NestJS. The others only had one short run by hand, with 0.1 to 0.5 ms more CPU per request. `eval:overhead` has to include them before anyone quotes a number. How accurate [error grouping](error-grouping.md#accuracy) is for Go and Java was not measured.
 
 ### C. Routes and error fingerprinting
 

@@ -23,7 +23,10 @@ The project's memory, for people and LLMs. Read this page first, then open only 
 - [Usage](usage.md): what counts as stored data, the estimate for the month, the monthly limit, and how to add a kind
 - [AI explanations](explanations.md): what is sent to the AI, how we check that nothing is made up, and measured accuracy
 - [AI assistants](assistants.md): the MCP server, how Claude, ChatGPT and others connect, and how to add a tool
-- [Framework adapters](adapters.md): shared attributes, the Elysia, NestJS and Hono SDKs, and how to add a framework
+- [Framework adapters](adapters.md): shared attributes, the SDK for JavaScript with its adapters, and how to add a framework
+- [The SDK for Go](sdk-go.md): Gin, chi, Echo and Fiber, and how it gets around what Go does not allow
+- [The SDK for Java](sdk-java.md): Spring Boot, and why WebFlux is left out
+- [What each SDK can do](sdk-capabilities.md): every SDK next to the one for NestJS, with the reasons for what is missing
 
 ## Running it for real
 
@@ -68,6 +71,7 @@ The project's memory, for people and LLMs. Read this page first, then open only 
 - [0033 Send the last data while the process ends](decisions/0033-send-while-the-process-ends.md)
 - [0034 Two views of the same data](decisions/0034-two-views-of-the-same-data.md)
 - [0035 Fewer pages, and links that anyone can open](decisions/0035-fewer-pages-and-public-links.md)
+- [0036 The receiver is the registry for Go and Java too](decisions/0036-receiver-is-the-registry-for-go-and-java.md)
 
 ## History and sources
 

@@ -68,8 +68,14 @@ type DataTableProps<Row extends RowData> = {
 }
 
 export function DataTable<Row extends RowData>({ table, label, height }: DataTableProps<Row>) {
+  // Without a heading to sort by, the keyboard has nothing to focus and could not scroll the table
+  const sortable = table.getAllLeafColumns().some((column) => column.getCanSort())
   return (
-    <div className="overflow-auto border-b" style={{ height }}>
+    <div
+      className="overflow-auto border-b outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      style={{ height }}
+      {...(!sortable && { tabIndex: 0, role: 'region', 'aria-label': label })}
+    >
       <Table
         aria-label={label}
         className="tabular-nums [&_:is(td,th):first-child]:pl-3 [&_:is(td,th):last-child]:pr-3"

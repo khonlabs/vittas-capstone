@@ -8,7 +8,7 @@ import (
 
 	"github.com/labstack/echo/v5"
 
-	"github.com/khonlabs/vitthas-demo/sdks/go/internal/core"
+	"github.com/khonlabs/vittas-poc/sdks/go/internal/core"
 )
 
 type tracer struct {

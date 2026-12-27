@@ -9,9 +9,9 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/khonlabs/vitthas-demo/sdks/go/internal/testkit"
-	"github.com/khonlabs/vitthas-demo/sdks/go/vittas"
-	"github.com/khonlabs/vitthas-demo/sdks/go/vittasredis"
+	"github.com/khonlabs/vittas-poc/sdks/go/internal/testkit"
+	"github.com/khonlabs/vittas-poc/sdks/go/vittas"
+	"github.com/khonlabs/vittas-poc/sdks/go/vittasredis"
 )
 
 var (

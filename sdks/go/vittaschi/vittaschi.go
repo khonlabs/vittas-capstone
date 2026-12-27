@@ -6,8 +6,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/khonlabs/vitthas-demo/sdks/go/internal/core"
-	"github.com/khonlabs/vitthas-demo/sdks/go/vittas"
+	"github.com/khonlabs/vittas-poc/sdks/go/internal/core"
+	"github.com/khonlabs/vittas-poc/sdks/go/vittas"
 )
 
 // Router is a router of chi that measures the functions it is given. Chi puts them together as soon as it gets them,

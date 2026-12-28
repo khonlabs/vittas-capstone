@@ -1,3 +1,4 @@
+import type { QueryClient } from '@tanstack/react-query'
 import {
   createFileRoute,
   notFound,
@@ -16,7 +17,7 @@ import { NotFound, ProjectNotFound } from '~/components/states'
 import { FirstTracePage } from '~/features/onboarding/first-trace-page'
 import { SampleTag } from '~/features/onboarding/sample-tag'
 import { useShownProject } from '~/lib/area'
-import { SeveralEnvironments } from '~/lib/environments'
+import { Environments } from '~/lib/environments'
 import { queries } from '~/lib/queries'
 import { findInProjects, scopeOf, useProjectIfAny, useScope } from '~/lib/scope'
 import { ScopeSearchSchema } from '~/lib/search'
@@ -38,7 +39,9 @@ const OPENS_WITHOUT_ORGANIZATION = /^\/(projects|account|server)(\/|$)/
 export const Route = createFileRoute('/_app')({
   validateSearch: ScopeSearchSchema,
   // Filters follow along to every page without links having to pass them
-  search: { middlewares: [retainSearchParams(['project', 'organization', 'range', 'service'])] },
+  search: {
+    middlewares: [retainSearchParams(['project', 'organization', 'environment', 'range', 'service'])],
+  },
   // Done in beforeLoad, because child loaders must not fetch before the project is known
   beforeLoad: async ({ context, search, location }) => {
     await requireUser({ context, location })
@@ -57,6 +60,13 @@ export const Route = createFileRoute('/_app')({
       const hasService = (all: typeof projects) => inList(all)?.services.find((s) => s.id === wanted.service)
       if (wanted.service !== 'all' && !(await findInProjects(queryClient, hasService)))
         throw redirect({ to: '/', search: { project: project.slug, service: undefined } })
+      const environment = await environmentFor(queryClient, project, search.environment)
+      if (environment !== search.environment)
+        throw redirect({
+          to: location.pathname,
+          search: { ...location.search, environment },
+          replace: true,
+        })
       return
     }
 
@@ -79,7 +89,12 @@ export const Route = createFileRoute('/_app')({
     if (!opens || search.organization !== organization?.id)
       throw redirect({
         to: opens ? location.pathname : '/projects',
-        search: { organization: organization?.id, project: undefined, service: undefined },
+        search: {
+          organization: organization?.id,
+          project: undefined,
+          environment: undefined,
+          service: undefined,
+        },
         replace: true,
       })
   },
@@ -88,6 +103,17 @@ export const Route = createFileRoute('/_app')({
   // For an address without a page it only takes the place of the outlet, so the shell is there already.
   notFoundComponent: ({ isNotFound }) => (isNotFound ? <AppPage isNotFound /> : <NotFound />),
 })
+
+/**
+ * The environment that the URL names, when the project has it. Otherwise the main one, so tests on staging are not
+ * mixed into its numbers. A project with one environment has nothing to choose, so its links leave it out.
+ */
+async function environmentFor(client: QueryClient, project: Project, wanted?: string) {
+  const hasWanted = (projects: Project[]) =>
+    projects.find((p) => p.slug === project.slug)?.environments.find((name) => name === wanted)
+  if (wanted === 'all' || (wanted && (await findInProjects(client, hasWanted)))) return wanted
+  return project.environments.length > 1 ? (project.mainEnvironment ?? 'all') : undefined
+}
 
 /** The link may name a project that nobody can open, or someone deletes the one that is open. The menu only leads to pages of that one. */
 function AppPage({ isNotFound }: Partial<NotFoundRouteProps>) {
@@ -109,7 +135,7 @@ function AppShell({ isNotFound }: Partial<NotFoundRouteProps>) {
   })
   const { isWaiting, stopWaiting } = useFirstWait(project)
   return (
-    <SeveralEnvironments value={project !== undefined && project.environments.length > 1}>
+    <Environments value={project?.environments ?? []}>
       <a
         href="#main"
         className="sr-only z-50 bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -128,7 +154,7 @@ function AppShell({ isNotFound }: Partial<NotFoundRouteProps>) {
       </main>
       <BottomBar />
       <CommandMenu />
-    </SeveralEnvironments>
+    </Environments>
   )
 }
 

@@ -26,6 +26,7 @@ const ERROR: ErrorDetail = {
     type: 'TypeError',
     message: 'Order 42 is not a function\nsee `orders`',
     service: 'shop',
+    environment: 'production',
     layer: 'provider',
     native: '',
     thrownIn: 'OrdersService.find',
@@ -49,7 +50,8 @@ const ERROR: ErrorDetail = {
   grouping: { type: 'TypeError', message: null, place: [], route: null },
   buckets: [],
   bucketMs: SECOND,
-  occurrences: { count: 12, uncaught: 0, environments: [], versions: [], routes: [] },
+  occurrences: { count: 12, uncaught: 0, versions: [], routes: [] },
+  elsewhere: [],
   process: { host: '', runtime: '', uptimeMs: 0 },
   requests: { total: 12, failed: 11 },
   logsBefore: [
@@ -58,6 +60,7 @@ const ERROR: ErrorDetail = {
       level: 'warn',
       service: 'shop',
       version: '1.4.0',
+      environment: 'production',
       logger: '',
       message: 'Cache is cold',
       traceId: 't1',
@@ -92,7 +95,7 @@ test('an error reads as a report on its own: what, where, why and what led to it
 > Order 42 is not a function
 > see \`orders\`
 
-- Service: shop
+- Service: shop on production
 - Route: \`GET /orders/:id\`
 - Thrown in: \`OrdersService.find\`
 - 12 times in the last 24 hours, 11 failed requests
@@ -133,6 +136,7 @@ test('an issue comes with its measurements and the query that would fix it', () 
     title: 'GET /orders runs the same query 24 times',
     status: 'open',
     service: 'shop',
+    environment: 'production',
     routeId: 'r1',
     evidence: [
       {
@@ -162,6 +166,7 @@ const TRACE: TraceDetail = {
     method: 'GET',
     path: '/orders',
     service: 'shop',
+    environment: 'production',
     version: '1.4.0',
     ts: NOON,
     duration: 80,

@@ -43,8 +43,16 @@ export const ALERT_TEMPLATES: AlertTemplate[] = [
   },
 ]
 
-/** The templates for what no rule watches on every route yet. A rule that is turned off counts, because someone chose that. */
-export const unusedTemplates = (rules: Pick<AlertRule, 'metric' | 'routeId'>[]) =>
-  ALERT_TEMPLATES.filter(
-    ({ rule: { metric } }) => !rules.some((rule) => rule.metric === metric && rule.routeId === null),
+/**
+ * The templates for what no rule watches on every route yet, at least in the environment that users are on.
+ * A rule that is turned off counts, because someone chose that.
+ */
+export function unusedTemplates(
+  rules: Pick<AlertRule, 'metric' | 'environment' | 'routeId'>[],
+  main: string | null,
+) {
+  const everywhere = rules.filter(
+    ({ environment, routeId }) => routeId === null && (environment === null || environment === main),
   )
+  return ALERT_TEMPLATES.filter(({ rule }) => !everywhere.some(({ metric }) => metric === rule.metric))
+}

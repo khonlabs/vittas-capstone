@@ -1,10 +1,11 @@
-import { deployedTo } from '@vittas/core/format'
+import { onEnvironment } from '@vittas/core/format'
 import { createContext, use } from 'react'
 
-/** True in a project that is deployed to several environments. There, a service and a version don't tell which deploy it is. */
-export const SeveralEnvironments = createContext(false)
+/** The environments that the project on the page gets requests from */
+export const Environments = createContext<string[]>([])
 
-/** Like `deployedTo`, but says nothing in a project with one environment. */
-export function useDeployedTo(): typeof deployedTo {
-  return use(SeveralEnvironments) ? deployedTo : () => ''
+/** Like `onEnvironment`, but says nothing about the only environment of a project. */
+export function useOnEnvironment(): typeof onEnvironment {
+  const known = use(Environments)
+  return (name) => (known.some((other) => other !== name) ? onEnvironment(name) : '')
 }

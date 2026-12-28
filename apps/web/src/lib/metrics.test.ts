@@ -59,21 +59,36 @@ test('what every app measures has a title and an order in any language, and ever
   expect(metricTitle('orders.created')).toBe('orders.created')
 })
 
-test('a service that counts something itself comes before the others, and starts with what it counts', () => {
-  const sent = [
-    { name: 'orders.created', service: 'orders-api' },
-    { name: 'process.cpu.utilization', service: 'gateway' },
-    { name: 'process.cpu.utilization', service: 'orders-api' },
-    { name: 'process.memory.usage', service: 'gateway' },
-    { name: 'process.memory.usage', service: 'orders-api' },
-  ]
-  const titles = [...metricsByService(sent)].map(([service, metrics]) => [
-    service,
+const titlesOf = (sent: Parameters<typeof metricsByService>[0]) =>
+  metricsByService(sent).map(({ service, environment, metrics }) => [
+    `${service} on ${environment}`,
     metrics.map(({ name }) => metricTitle(name)),
   ])
+
+test('a service that counts something itself comes before the others, and starts with what it counts', () => {
+  const environment = 'production'
+  const titles = titlesOf([
+    { name: 'orders.created', service: 'orders-api', environment },
+    { name: 'process.cpu.utilization', service: 'gateway', environment },
+    { name: 'process.cpu.utilization', service: 'orders-api', environment },
+    { name: 'process.memory.usage', service: 'gateway', environment },
+    { name: 'process.memory.usage', service: 'orders-api', environment },
+  ])
   expect(titles).toEqual([
-    ['orders-api', ['orders.created', 'Memory', 'Processor use']],
-    ['gateway', ['Memory', 'Processor use']],
+    ['orders-api on production', ['orders.created', 'Memory', 'Processor use']],
+    ['gateway on production', ['Memory', 'Processor use']],
+  ])
+})
+
+test('what a service measures on staging is not mixed with production', () => {
+  const memory = { name: 'process.memory.usage', service: 'orders-api' }
+  const titles = titlesOf([
+    { ...memory, environment: 'production' },
+    { ...memory, environment: 'staging' },
+  ])
+  expect(titles).toEqual([
+    ['orders-api on production', ['Memory']],
+    ['orders-api on staging', ['Memory']],
   ])
 })
 

@@ -3,6 +3,7 @@ import { getRouteApi, Link } from '@tanstack/react-router'
 import type { MetricSummary } from '@vittas/contracts'
 import { Card, CardGrid } from '~/components/card-grid'
 import { SparkArea } from '~/components/charts/spark'
+import { RowOnEnvironment } from '~/components/on-environment'
 import { PageHeader, Section, TextLink } from '~/components/page'
 import { SearchInput } from '~/components/search-input'
 import { EmptyState, PageSkeleton, Stale } from '~/components/states'
@@ -25,8 +26,8 @@ export function MetricsPage() {
 
   const q = search.q?.trim() ?? ''
   // Filtered last, so what is left stays in the same order
-  const services = [...metricsByService(data.metrics)]
-    .map(([service, metrics]) => ({ service, metrics: metrics.filter((metric) => matchesMetric(metric, q)) }))
+  const services = metricsByService(data.metrics)
+    .map((service) => ({ ...service, metrics: service.metrics.filter((metric) => matchesMetric(metric, q)) }))
     .filter(({ metrics }) => metrics.length > 0)
   return (
     <>
@@ -47,8 +48,16 @@ export function MetricsPage() {
       />
       {services.length > 0 ? (
         <Stale active={isPlaceholderData} className="space-y-section">
-          {services.map(({ service, metrics }) => (
-            <Section key={service} title={service}>
+          {services.map(({ service, environment, metrics }) => (
+            <Section
+              key={`${service} ${environment}`}
+              title={
+                <>
+                  {service}
+                  <RowOnEnvironment name={environment} />
+                </>
+              }
+            >
               <CardGrid className="sm:grid-cols-2 lg:grid-cols-3">
                 {metrics.map((metric) => (
                   <MetricCard key={metric.name} metric={metric} />

@@ -1,5 +1,5 @@
 import { type ClickHouse, count, instant, rawAs } from '@vittas/clickhouse'
-import type { Log, LogError, LogFilter, LogsPage, LogVolume, TraceLogs } from '@vittas/contracts'
+import type { Log, LogError, LogFilter, LogsPage, LogVolume, ScopeQuery, TraceLogs } from '@vittas/contracts'
 import type { TimeBuckets, Window } from '@vittas/core'
 import { LOG_LEVELS, type LogLevel } from '@vittas/semantics'
 import { TRACE_ID } from './requests'
@@ -15,17 +15,23 @@ const MAX_TRACE_LOGS = 500
 const atLeast = (level: LogLevel) => LOG_LEVELS.slice(LOG_LEVELS.indexOf(level))
 const oneOf = (levels: readonly LogLevel[]) => `level IN (${levels.map((level) => `'${level}'`).join(', ')})`
 
-type Selection = LogFilter & { service?: string }
+type Selection = LogFilter & Omit<ScopeQuery, 'range'>
 
 /** The logs that match the filters. The chart and the list both start here, so they always agree. */
 export const selectLogs =
-  ({ query }: ClickHouse, projectId: string, { service, level, q }: Selection, { from, to }: Window) =>
+  (
+    { query }: ClickHouse,
+    projectId: string,
+    { environment, service, level, q }: Selection,
+    { from, to }: Window,
+  ) =>
   () => {
     let rows = query
       .table('logs')
       .where('project_id', 'eq', projectId)
       .where('time', 'gte', instant(from))
       .where('time', 'lt', instant(to))
+    if (environment) rows = rows.where('environment', 'eq', environment)
     if (service) rows = rows.where('service', 'eq', service)
     if (level) rows = rows.where('level', 'in', atLeast(level))
     if (q && TRACE_ID.test(q)) rows = rows.where('trace_id', 'eq', q.toLowerCase())
@@ -52,6 +58,7 @@ const COLUMNS = [
   'level',
   'service',
   'service_version',
+  'environment',
   'logger',
   'message',
   'trace_id',
@@ -64,6 +71,7 @@ type Row = {
   level: string
   service: string
   service_version: string
+  environment: string
   logger: string
   message: string
   trace_id: string
@@ -76,6 +84,7 @@ const toLog = (row: Row): Log => ({
   level: row.level as LogLevel,
   service: row.service,
   version: row.service_version,
+  environment: row.environment,
   logger: row.logger,
   message: row.message,
   traceId: row.trace_id || null,

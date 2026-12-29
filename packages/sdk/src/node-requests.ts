@@ -47,16 +47,19 @@ function openRequest(scheme: string, request: IncomingMessage, response: ServerR
   const sender = receiveContext(headers)
   const attributes = describeRequest(scheme, request)
   const span = startRequest({ method, native: 'HTTP request', startTime, attributes, sender })
+  const rules = getRuntime()?.rules
   const metadata: RequestMetadata = { type: RPCType.HTTP, span, exchange: { request, response } }
   return {
     inside: setRPCMetadata(trace.setSpan(sender, span), metadata),
     fail: (error: unknown) => recordFailure(span, error),
     end() {
+      // A span that never ends is never sent
+      if (rules?.isShared && !metadata.isHandled) return
       // Without them the caller left before there was an answer, and the status is only what the framework starts with, such as 404 in Koa
       const isAnswered = response.headersSent
       const statusCode = sentStatus(response)
       delete metadata.exchange
-      const route = metadata.route ?? safely(() => getRuntime()?.rules?.routeOf(request))
+      const route = metadata.route ?? safely(() => rules?.routeOf?.(request))
       describeAnswer(span, method, isAnswered ? statusCode : undefined, route)
       if (isAnswered) span.setAttributes(sentSize(method, (response as Counted)._contentLength))
       if (isAnswered && statusCode >= 500 && metadata.error !== undefined)
@@ -92,7 +95,7 @@ const watched = new WeakSet<IncomingMessage>()
 /** Follows a request until its connection is done with it. The events are seen where they are sent, so the app finds no listeners but its own. */
 function watchRequest(scheme: string, request: IncomingMessage, response: ServerResponse) {
   // The app can hand a request to another server of its own, with an event like the one of Node.js
-  if (watched.has(request) || getRuntime()?.rules?.isMeasured(request) === false) return undefined
+  if (watched.has(request) || getRuntime()?.rules?.isMeasured?.(request) === false) return undefined
   watched.add(request)
   const { inside, fail, end } = openRequest(scheme, request, response)
   const answered = watchAnswer(response)

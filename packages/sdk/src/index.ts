@@ -1,6 +1,7 @@
 export { whenAnswered } from './answered'
 export { now } from './clock'
 export { recordException, recordFailure, statusInJob, stepThatThrew } from './failure'
+export { invalidFields } from './invalid'
 export { type Schema, traceGraphQL, traceResolver } from './graphql'
 export { layerOf, nameOf } from './layer-of'
 export { readValues } from './loggers'

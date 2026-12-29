@@ -157,7 +157,7 @@ function framesOf(error: Error) {
   const stack = readField(error, 'stack')
   if (typeof stack !== 'string') return []
   const frames = framesIn(withoutMessage(stack, readField(error, 'message')))
-  return safely(() => getRuntime()?.rules?.originalFrames(frames)) ?? frames
+  return safely(() => getRuntime()?.rules?.originalFrames?.(frames)) ?? frames
 }
 
 /** Describes the root cause instead of the error wrapped around it, such as `fetch failed`, which says nothing */

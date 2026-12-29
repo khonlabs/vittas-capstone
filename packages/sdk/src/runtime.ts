@@ -11,13 +11,18 @@ export const SCOPE = '@vittas/sdk'
 /** What a framework knows that Node.js cannot tell */
 export type FrameworkRules = {
   /** Requests that say nothing about the app, such as for the files that its build made, are left out */
-  isMeasured(request: IncomingMessage): boolean
+  isMeasured?(request: IncomingMessage): boolean
+  /**
+   * Others answer on the same server, such as Vite and Nitro with the files of the app.
+   * Only what reaches the adapter, or has a step in it, is a request of the app, and that is known when it is over.
+   */
+  isShared?: boolean
   /** Asked when the request is over, for a framework that does not say it with `setRoute` */
-  routeOf(request: IncomingMessage): string | undefined
+  routeOf?(request: IncomingMessage): string | undefined
   /** The lines of a stack as they are in the code that the app is written in, for a framework that builds it */
-  originalFrames(frames: string[]): string[]
+  originalFrames?(frames: string[]): string[]
   /** Runs work of the SDK where the framework does not take it for work of the app */
-  aside<T>(work: () => T): T
+  aside?<T>(work: () => T): T
 }
 
 export type Runtime = {
@@ -57,7 +62,7 @@ export const setRuntime = (runtime: Runtime | undefined) => {
  */
 export function aside<T>(work: () => T): T {
   const rules = getRuntime()?.rules
-  return rules ? rules.aside(work) : work()
+  return rules?.aside ? rules.aside(work) : work()
 }
 
 /** Runs once the SDK has started. Without an API key that never happens. */

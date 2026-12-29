@@ -46,6 +46,8 @@ export type RequestMetadata = RPCMetadata & {
   exchange?: Exchange
   /** The app answers with an error because of this. The status says whether that is a failure. */
   error?: unknown
+  /** It has reached the framework, or something that was measured belongs to it */
+  isHandled?: boolean
 }
 
 export const currentMetadata = () => getRPCMetadata(contexts.active()) as RequestMetadata | undefined
@@ -107,7 +109,7 @@ export class RequestSpan {
   readonly #method: string
   /** Missing when the app runs on `node:http`, where `node-requests.ts` has opened the span and will end it */
   readonly #own: Span | undefined
-  readonly #metadata: RPCMetadata | undefined
+  readonly #metadata: RequestMetadata | undefined
   readonly #startedAt = now()
   readonly #startTime = epochOf(this.#startedAt)
 
@@ -115,6 +117,7 @@ export class RequestSpan {
     const outer = contexts.active()
     this.#method = request.method
     this.#metadata = getRPCMetadata(outer)
+    if (this.#metadata) this.#metadata.isHandled = true
     this.#own = this.#metadata ? undefined : this.#start(request, native, outer)
     // When the app calls itself, that request is another one than the one that came in
     this.context = this.#own ? trace.setSpan(outer, this.#own) : deleteRPCMetadata(outer)

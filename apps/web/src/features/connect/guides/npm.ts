@@ -95,6 +95,31 @@ export const { register, onRequestError } = vittas()`,
       },
     ],
   },
+  'tanstack-start': {
+    title: 'Create this file, or wrap the entry in the one you have',
+    note: 'For TanStack Start 1.169 and later with React. To see the time spent in each service, also call traceService(OrderService).',
+    snippets: [
+      {
+        title: 'src/server.ts',
+        code: `import handler from '@tanstack/react-start/server-entry'
+import { vittas } from '@vittas/tanstack-start'
+
+export default vittas(handler)`,
+      },
+      {
+        title: 'vite.config.ts, so errors show your source files',
+        code: `export default defineConfig({
+  plugins: [
+    tanstackStart(),
+    // Only if you use Nitro. It also has to leave pg as it is.
+    nitro({ sourcemap: true, traceDeps: ['pg'] }),
+    viteReact(),
+  ],
+  environments: { ssr: { build: { sourcemap: true } } },
+})`,
+      },
+    ],
+  },
 }
 
 const READS_ENV_BY_ITSELF: ReadonlySet<NpmAdapter> = new Set(['nextjs'])

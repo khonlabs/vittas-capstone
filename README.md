@@ -58,6 +58,7 @@ The page writes the code for you, with the address and API key already filled in
 | Flask 3.0 | Install the [SDK for Python](sdks/python/README.md) and make your app with `vittas(Flask(__name__))` |
 | Spring Boot 3.5 or 4 | Add the [starter](sdks/java/README.md) to your build. No code changes |
 | Laravel 12 or 13 | Install the [package](sdks/php/README.md) with Composer. No code changes |
+| ASP.NET Core on .NET 10 or 11 | Install the [package](sdks/dotnet/README.md) from your Vittas and add `builder.Services.AddVittas()` |
 | Other frameworks for Node.js, such as hapi | Install OpenTelemetry and start your app with one more flag. No code changes |
 | Anything else | Point its OpenTelemetry SDK at the address on the page, with your key in the `x-vittas-key` header |
 

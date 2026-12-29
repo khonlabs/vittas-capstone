@@ -150,6 +150,23 @@ CPU time that the SDK adds to a request, in microseconds. The shop of the tests 
 | No such page | 103 | 558 | 230 | 1,500 | 926 | 515 |
 | A form with a transaction | 1,624 | 572 | 457 | 2,759 | 954 | 868 |
 
+### The Koa adapter in SDK 0.13.0 against 0.12.0
+
+This one is a quick comparison and not part of `bun run eval:overhead`. One app on Koa 3 has a router and no database, with 32 requests at a time and traces, logs and metrics on. The numbers are CPU time per request in microseconds, as the median of seven rounds on Bun and five on Node.js, in random order.
+
+| Runtime | Work | No SDK | 0.12.0 adds | 0.13.0 adds |
+| --- | --- | --- | --- | --- |
+| Bun | Instant answer | 58 | 62 | 67 |
+| Bun | Six middleware | 69 | 186 | 189 |
+| Bun | Three middleware without a name | 60 | 106 | 96 |
+| Bun | Reading a JSON body | 77 | 102 | 104 |
+| Node.js | Instant answer | 45 | 82 | 85 |
+| Node.js | Six middleware | 49 | 199 | 187 |
+| Node.js | Three middleware without a name | 43 | 127 | 99 |
+| Node.js | Reading a JSON body | 68 | 124 | 110 |
+
+Rounds of the same version are up to 20 microseconds apart, so only the middleware without a name on Node.js is clearly faster. The rest is about the same. Most of it is making the spans and turning them into JSON, which every adapter shares.
+
 ## What one ingest can take
 
 `bun run eval:capacity` runs the image users install, with one CPU for ingest and one for ClickHouse. It raises the load in steps of 20 seconds until ingest refuses data or falls more than 15 seconds behind, three times from an empty database. The data is generated and compressed beforehand, so the sender uses almost no CPU.

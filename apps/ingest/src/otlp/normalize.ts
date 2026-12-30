@@ -4,6 +4,7 @@ import { FW, UNNAMED_ENVIRONMENT } from '@vittas/semantics'
 import type { Attributes } from './attributes'
 import type { FromResource } from './decode'
 import { knownMethod, METHOD } from './http-method'
+import { isPrivate } from './private'
 import { stableName } from './semconv'
 
 /** Longer values are usually payloads that were attached by accident */
@@ -32,12 +33,9 @@ const cut = (text: string, max: number) =>
 /** Every text that is stored goes through here */
 export const clean = (text: string, max = MAX_VALUE) => cleanText(cut(text, max))
 
-/** What the caller of an app wrote, in the words of the caller */
-const HIDDEN = 'http.request.method_original'
-
 export function cleanAttributes(attributes: Attributes): Attributes {
   const entries = Object.entries(attributes)
-    .filter(([key]) => key !== HIDDEN)
+    .filter(([key]) => !isPrivate(key))
     .map(([key, value]) => [clean(stableName(key), MAX_NAME), clean(value)])
   const cleaned = Object.fromEntries(entries) as Attributes
   if (cleaned[METHOD]) cleaned[METHOD] = knownMethod(cleaned[METHOD])

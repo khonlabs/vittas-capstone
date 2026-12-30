@@ -1,5 +1,6 @@
 import { ServerResponse } from 'node:http'
 import { whenAnswered } from './answered'
+import { saysCallerLeft } from './caller-left'
 import { contexts } from './contexts'
 import { endWhenSettled, failureOf } from './promises'
 import { currentExchange, currentMetadata, type RequestMetadata } from './request-span'
@@ -29,33 +30,6 @@ export const isAnswered = (response: ServerResponse): boolean =>
   response.headersSent || Reflect.get(ServerResponse.prototype, 'headersSent', response)
 
 const isGone = (response: ServerResponse) => response.closed || response.destroyed
-
-/** The status that nginx writes to its log when the caller did not wait for the answer */
-export const CALLER_LEFT = 499
-
-/** How `pipeline()` and `response.sendFile()` say it */
-const LEFT_CODES: unknown[] = ['ERR_STREAM_PREMATURE_CLOSE', 'ECONNABORTED']
-
-function isAboutCaller(error: Error & { code?: unknown }) {
-  // Multer has no code for it
-  const isAborted = error.name === 'AbortError' || error.message === 'Request aborted'
-  return isAborted || LEFT_CODES.includes(error.code)
-}
-
-/**
- * Whether an error only says that the caller left during an upload or a download, which is no failure of the app.
- * Any other error is one, also when nobody waits for the answer anymore.
- */
-export function saysCallerLeft(response: ServerResponse, error: unknown) {
-  const { req: request } = response
-  const { socket } = request
-  // Libraries can hear of it before the request and the response do
-  if (response.writableFinished || !socket?.destroyed || !(error instanceof Error)) return false
-  // An app that gives up its answer with `response.destroy(error)` closes the connection with its own error
-  if (error === response.errored) return isAboutCaller(error)
-  // Writing to a caller who has left fails, such as with EPIPE
-  return error === request.errored || error === socket.errored || isAboutCaller(error)
-}
 
 /** A step that answers itself or loses the connection never calls the next one, so it ends together with the response */
 export function endWithResponse(response: ServerResponse, step: Step) {
@@ -149,5 +123,5 @@ export function setError(thrown: unknown) {
   const error = failureOf(thrown)
   const response = currentExchange()?.response
   if (!response || !saysCallerLeft(response, error)) describeRequest({ error })
-  else if (!response.headersSent) describeRequest({ isForNobody: true })
+  else if (!isAnswered(response)) describeRequest({ isForNobody: true })
 }
